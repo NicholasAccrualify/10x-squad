@@ -151,7 +151,7 @@ test('the Codex entrypoint is named as a skill and the Copilot one as an agent',
   assert.match(codex.frontmatter, /^name: 10x-squad-vivaldi$/m);
   assert.match(copilot.frontmatter, /^name: 10x-squad$/m);
   assert.match(frontmatterAndBody(composeVivaldi('claude')).frontmatter, /^name: 10x-squad$/m);
-  assert.match(frontmatterAndBody(composeVivaldi('antigravity')).frontmatter, /^name: 10x-squad$/m);
+  assert.match(frontmatterAndBody(composeVivaldi('antigravity')).frontmatter, /^name: 10x-squad-antigravity$/m);
 });
 
 test('dispatch sections do not cross surfaces', () => {

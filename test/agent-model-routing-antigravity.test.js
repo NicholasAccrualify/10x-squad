@@ -30,8 +30,8 @@ function modelRoutingSection() {
 
 test('Antigravity Vivaldi entrypoint exposes clean skill frontmatter and no hardcoded model', () => {
   const { frontmatter } = splitFrontmatter(composeVivaldi('antigravity'));
-  assert.match(frontmatter, /^name: 10x-squad$/m);
-  assert.match(frontmatter, /^description: /m);
+  assert.match(frontmatter, /^name: 10x-squad-antigravity$/m);
+  assert.match(frontmatter, /^description: 'Antigravity CLI and Desktop only/m);
   assert.doesNotMatch(frontmatter, /^model:/m);
 });
 

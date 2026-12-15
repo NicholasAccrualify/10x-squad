@@ -1,2 +1,2 @@
-name: 10x-squad
-description: 'Vivaldi — 10x Squad Orchestrator. Triages development requests, routes tasks through specialized AI agents (Einstein, Peter, Linus, Cobalt, Sentinel, Ralph), and manages the end-to-end development pipeline with quality gates.'
+name: 10x-squad-antigravity
+description: 'Antigravity CLI and Desktop only. Run the 10x Squad pipeline with Vivaldi when explicitly invoked as /10x-squad-antigravity. Never use in Copilot, Codex or Claude Code.'

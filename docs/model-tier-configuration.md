@@ -116,7 +116,7 @@ For VS Code, a successful exact-model no-op proves that the label is addressable
 
 ## Operational preconditions (Antigravity CLI / desktop app)
 
-- **Vivaldi runs in the main conversation.** It is the `/10x-squad` skill under `.agents/skills/10x-squad/SKILL.md` (mirrored to `~/.gemini/config/skills/` on home installs).
+- **Vivaldi runs in the main conversation.** It is the `/10x-squad-antigravity` skill under `.agents/skills/10x-squad-antigravity/SKILL.md` (mirrored to `~/.gemini/config/skills/` on home installs).
 - **Surface detection reads Antigravity's environment variables.** `node .10x-squad/runtime/control.js detect-surface --family antigravity` reads `ANTIGRAVITY_AGENT`, `ANTIGRAVITY_APP_DATA_DIR` (`antigravity-cli` vs `antigravity` / `antigravity-ide`), `ANTIGRAVITY_AGENTAPI_EXE`, and `__CFBundleIdentifier` (`com.google.antigravity`) and fails loudly on missing or unrecognized values rather than guessing.
 - **Personas are real custom subagents.** `.agents/agents/10x-*.md` (mirrored to `~/.gemini/config/agents/` on home installs) define `subagent: true`, `mainAgent: false`, and scoped `tools` with no `model:` pin.
 - **Model slugs carry effort suffixes.** Catalog slugs returned by `agy models` or `swarm` `models` already encode reasoning effort levels, and child dispatch has no separate effort or context parameter, so `reasoning_effort` and `context_tier` are `auto` only.

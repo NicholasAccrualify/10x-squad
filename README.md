@@ -64,7 +64,7 @@ the routing surface key described under [Model routing](#model-routing); don't c
 | `copilot` | `10x-squad` custom agent | `.github/agents/10x-*.agent.md`<br>`.github/skills/10x-*/` |
 | `codex` | `$10x-squad-vivaldi` skill | `.agents/skills/10x-squad-vivaldi/SKILL.md`<br>`.agents/skills/10x-squad-vivaldi/agents/openai.yaml`<br>`.agents/skills/10x-*/` |
 | `claude` | `/10x-squad` skill | `.claude/skills/10x-squad/SKILL.md`<br>`.claude/agents/10x-*.md`<br>`.claude/skills/10x-*/` |
-| `antigravity` | `/10x-squad` skill | `.agents/skills/10x-squad/SKILL.md`<br>`.agents/agents/10x-*.md`<br>`.agents/skills/10x-*/` |
+| `antigravity` | `/10x-squad-antigravity` skill | `.agents/skills/10x-squad-antigravity/SKILL.md`<br>`.agents/agents/10x-*.md`<br>`.agents/skills/10x-*/` |
 | `all` *(default)* | all four | all four trees (shared `.agents/skills/10x-*/` deduplicated) |
 
 Each skill installs as a complete package — `SKILL.md` plus its nested `scripts/`, `references/`,
@@ -89,11 +89,11 @@ available in every project.
 ls <workspace-root>/.github/agents/10x-squad.agent.md          # copilot
 ls <workspace-root>/.agents/skills/10x-squad-vivaldi/SKILL.md  # codex
 ls <workspace-root>/.claude/skills/10x-squad/SKILL.md          # claude
-ls <workspace-root>/.agents/skills/10x-squad/SKILL.md          # antigravity
+ls <workspace-root>/.agents/skills/10x-squad-antigravity/SKILL.md  # antigravity
 ```
 
 Then open the workspace in the harness and invoke the orchestrator — `@10x-squad` on Copilot,
-`$10x-squad-vivaldi` on Codex, `/10x-squad` on Claude Code or Antigravity. It introduces itself before doing anything; if it doesn't, the skill
+`$10x-squad-vivaldi` on Codex, `/10x-squad` on Claude Code or `/10x-squad-antigravity` on Antigravity. It introduces itself before doing anything; if it doesn't, the skill
 didn't load.
 
 ---
@@ -164,8 +164,9 @@ runs `control.js detect-surface --family antigravity` (reading `ANTIGRAVITY_AGEN
 `ANTIGRAVITY_APP_DATA_DIR`, `ANTIGRAVITY_AGENTAPI_EXE`, and `__CFBundleIdentifier`) and stops rather
 than guessing if the surface cannot be determined.
 
-- **Vivaldi is the `/10x-squad` skill** under `.agents/skills/10x-squad/SKILL.md` (mirrored to
-  `~/.gemini/config/skills/` on home-directory installs).
+- **Vivaldi is the `/10x-squad-antigravity` skill** under `.agents/skills/10x-squad-antigravity/SKILL.md` (mirrored to
+  `~/.gemini/config/skills/` on home-directory installs). Reinstall `antigravity` or `all` to
+  back up the old Antigravity `10x-squad/SKILL.md` as `SKILL.md.bak` so Copilot no longer discovers it.
 - **Personas are real custom subagents** (`.agents/agents/10x-*.md`, mirrored to
   `~/.gemini/config/agents/` on home-directory installs) with `subagent: true`, `mainAgent: false`,
   and least-privilege Antigravity `tools` lists. No `model:` pin is written in frontmatter.

@@ -97,7 +97,7 @@ const harnessAssets = {
     ...skillAssets(path.posix.join('.claude', 'skills')),
   ],
   antigravity: [
-    { contents: () => composeVivaldi('antigravity'), target: path.posix.join('.agents', 'skills', '10x-squad', 'SKILL.md') },
+    { contents: () => composeVivaldi('antigravity'), target: path.posix.join('.agents', 'skills', '10x-squad-antigravity', 'SKILL.md') },
     ...Object.keys(PERSONA_AGENTS).map((persona) => ({
       contents: () => composeAntigravityPersonaAgent(persona),
       target: path.posix.join('.agents', 'agents', `${PERSONA_AGENTS[persona].name}.md`),
@@ -581,14 +581,38 @@ test('uninstall --harness removes only that harness tree', () => {
   assertInstalledAssets(workspace, harnessAssets.antigravity);
 });
 
-test('install --harness antigravity writes .agents/skills/10x-squad, .agents/agents/10x-*.md, and coexists with codex', () => {
+test('all-harness upgrades retire only legacy Antigravity skills, including the home mirror', (t) => {
+  const home = makeTempDir();
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  t.mock.method(os, 'homedir', () => home);
+  const legacy = "---\nname: 10x-squad\ndescription: 'Vivaldi — 10x Squad Orchestrator.'\n---\ndetect-surface --family antigravity\nlocal edits";
+  const files = ['.agents', '.gemini/config', '.github'].map(root => path.join(home, root, 'skills/10x-squad/SKILL.md'));
+  for (const file of files) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, legacy);
+  }
+  installTenXSquad({ directory: home, harness: 'codex' });
+  assert.equal(fs.readFileSync(files[0], 'utf8'), legacy);
+  installTenXSquad({ directory: home });
+  installTenXSquad({ directory: home });
+  for (const file of files.slice(0, 2)) {
+    assert.equal(fs.existsSync(file), false);
+    assert.equal(fs.readFileSync(`${file}.bak`, 'utf8'), legacy);
+  }
+  assert.equal(fs.readFileSync(files[2], 'utf8'), legacy);
+  fs.writeFileSync(files[0], 'unrelated skill');
+  installTenXSquad({ directory: home });
+  assert.equal(fs.readFileSync(files[0], 'utf8'), 'unrelated skill');
+});
+
+test('install --harness antigravity uses a distinct skill and coexists with codex', () => {
   const workspace = makeTempDir();
   runCli(['install', '--harness', 'codex'], workspace);
   runCli(['install', '--harness', 'antigravity'], workspace);
 
   assertInstalledAssets(workspace, harnessAssets.codex);
   assertInstalledAssets(workspace, harnessAssets.antigravity);
-  assert.equal(fs.existsSync(path.join(workspace, '.agents', 'skills', '10x-squad', 'SKILL.md')), true);
+  assert.equal(fs.existsSync(path.join(workspace, '.agents', 'skills', '10x-squad-antigravity', 'SKILL.md')), true);
   assert.equal(fs.existsSync(path.join(workspace, '.agents', 'agents', '10x-einstein.md')), true);
 
   runCli(['uninstall', '--harness', 'codex'], workspace);
@@ -601,7 +625,7 @@ test('install --harness antigravity writes .agents/skills/10x-squad, .agents/age
 
 test('antigravityHomeMirrorAssets mirrors Antigravity entrypoint, personas, and skills under .gemini/config', () => {
   const mirrorTargets = new Set(antigravityHomeMirrorAssets().map((asset) => asset.target));
-  assert.ok(mirrorTargets.has('.gemini/config/skills/10x-squad/SKILL.md'));
+  assert.ok(mirrorTargets.has('.gemini/config/skills/10x-squad-antigravity/SKILL.md'));
   assert.ok(mirrorTargets.has('.gemini/config/agents/10x-einstein.md'));
   assert.ok(mirrorTargets.has('.gemini/config/skills/10x-linus-build/SKILL.md'));
 });
@@ -768,7 +792,7 @@ test('installed review handoffs retain full base-specific diff evidence and Sent
     },
     {
       harness: 'antigravity',
-      vivaldi: path.join('.agents', 'skills', '10x-squad', 'SKILL.md'),
+      vivaldi: path.join('.agents', 'skills', '10x-squad-antigravity', 'SKILL.md'),
       sentinel: path.join('.agents', 'agents', '10x-sentinel.md'),
       tools: /^tools:\n  - read_file$/m,
     },
@@ -828,7 +852,7 @@ test('install defaults to every harness', () => {
   assertInstalledAssets(workspace);
   assert.equal(fs.existsSync(path.join(workspace, '.github', 'agents', '10x-squad.agent.md')), true);
   assert.equal(fs.existsSync(path.join(workspace, '.agents', 'skills', '10x-squad-vivaldi', 'SKILL.md')), true);
-  assert.equal(fs.existsSync(path.join(workspace, '.agents', 'skills', '10x-squad', 'SKILL.md')), true);
+  assert.equal(fs.existsSync(path.join(workspace, '.agents', 'skills', '10x-squad', 'SKILL.md')), false);
   assert.equal(fs.existsSync(path.join(workspace, '.agents', 'agents', '10x-einstein.md')), true);
   assert.equal(fs.existsSync(path.join(workspace, '.claude', 'skills', '10x-squad', 'SKILL.md')), true);
 });
